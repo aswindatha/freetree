@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { isReservedUsername } from "@/lib/reserved-usernames";
-import { createClient } from "@/lib/supabase/client";
 import { isValidUsername, siteUrl } from "@/lib/utils";
 
 const BIO_LIMIT = 160;
@@ -40,14 +39,16 @@ export function SetupForm() {
     setChecking(true);
     const timer = setTimeout(async () => {
       try {
-        const supabase = createClient();
-        const { data } = await supabase
-          .from("profiles")
-          .select("id")
-          .eq("username", normalized)
-          .maybeSingle();
+        const res = await fetch(
+          `/api/username-check?username=${encodeURIComponent(normalized)}`,
+        );
+        if (!res.ok) {
+          if (!cancelled) { setAvailable(null); setChecking(false); }
+          return;
+        }
+        const json = (await res.json()) as { available: boolean };
         if (!cancelled) {
-          setAvailable(!data);
+          setAvailable(json.available);
           setChecking(false);
         }
       } catch {

@@ -15,6 +15,9 @@ import { validateLinkInput } from "@/lib/validation";
  */
 
 const MAX_POSITION = 1000;
+// Production limit: generous enough for any legitimate creator, tight enough
+// to prevent abuse (e.g. a script creating thousands of rows per profile).
+const MAX_LINKS_PER_PROFILE = 100;
 
 type AuthedContext =
   | { ok: true; supabase: ReturnType<typeof createClient>; profile: Profile }
@@ -62,6 +65,18 @@ export async function createLink(
 
   const validated = validateLinkInput(input);
   if (!validated.value) return { error: validated.error };
+
+  // Enforce per-profile link cap before writing.
+  const { count } = await ctx.supabase
+    .from("links")
+    .select("id", { count: "exact", head: true })
+    .eq("profile_id", profileId);
+
+  if ((count ?? 0) >= MAX_LINKS_PER_PROFILE) {
+    return {
+      error: `You have reached the limit of ${MAX_LINKS_PER_PROFILE} links. Delete an existing link to add a new one.`,
+    };
+  }
 
   const { data: existing } = await ctx.supabase
     .from("links")
