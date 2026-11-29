@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, TreePine } from "lucide-react";
 import { toast } from "sonner";
 
+import { AuthErrorToast } from "@/components/AuthErrorToast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -46,6 +47,9 @@ export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">
       <div className="absolute inset-0 -z-10 grid-pattern" aria-hidden="true" />
+      <Suspense fallback={null}>
+        <AuthErrorToast />
+      </Suspense>
       <Link
         href="/"
         className="absolute left-4 top-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground sm:left-8"

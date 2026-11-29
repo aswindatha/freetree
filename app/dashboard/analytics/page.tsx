@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { Eye, MousePointerClick } from "lucide-react";
+import { Download, Eye, MousePointerClick } from "lucide-react";
 
 import { AnalyticsCharts } from "@/components/AnalyticsCharts";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -97,11 +98,19 @@ export default async function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Quiet numbers, no surveillance. Your own visits are not counted.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Quiet numbers, no surveillance. Your own visits are not counted.
+          </p>
+        </div>
+        <Button variant="outline" size="sm" asChild className="shrink-0">
+          <a href="/api/analytics/export" download>
+            <Download className="h-4 w-4" />
+            <span className="hidden sm:inline">Export CSV</span>
+          </a>
+        </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

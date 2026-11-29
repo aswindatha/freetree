@@ -22,8 +22,8 @@ export default function SignUpPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (password.length < 6) {
-      toast.error("Password must be at least 6 characters.");
+    if (password.length < 8) {
+      toast.error("Password must be at least 8 characters.");
       return;
     }
 
@@ -129,10 +129,10 @@ export default function SignUpPage() {
                 id="password"
                 type="password"
                 autoComplete="new-password"
-                placeholder="At least 6 characters"
+                placeholder="At least 8 characters"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                minLength={6}
+                minLength={8}
                 required
               />
             </div>
@@ -145,7 +145,7 @@ export default function SignUpPage() {
                 placeholder="Repeat your password"
                 value={confirm}
                 onChange={(event) => setConfirm(event.target.value)}
-                minLength={6}
+                minLength={8}
                 required
               />
             </div>

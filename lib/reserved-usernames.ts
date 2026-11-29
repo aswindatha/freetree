@@ -17,6 +17,10 @@ export const RESERVED_USERNAMES = new Set<string>([
   "help",
   "support",
   "auth",
+  "forgot-password",
+  "reset-password",
+  "health",
+  "analytics",
   "freetree",
   "www",
 ]);
