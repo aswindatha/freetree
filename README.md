@@ -33,15 +33,35 @@ MIT licensed. Deploys for free on Vercel Hobby + Supabase free tier.
 - **Privacy-first tracking** — `navigator.sendBeacon` posts to `/api/track`,
   which inserts via the service role. Country comes from `x-vercel-ip-country`
   or `cf-ipcountry`. Owner views are excluded. The endpoint is **rate-limited
-  per visitor** and validates payload size and UUID shape before any DB work.
+  per visitor**, validates payload size and UUID shape before any DB work, and
+  **filters crawler/bot traffic** so analytics numbers reflect real humans.
 - **SEO** — dynamic `generateMetadata` with Open Graph/Twitter tags, canonical
-  URLs, a generated fallback social card at `/api/og`, `sitemap.xml`,
-  `robots.txt`, and JSON-LD `ProfilePage`/`Person` structured data. The
-  dashboard, auth, and API routes are excluded from indexing.
+  URLs, a generated fallback social card at `/api/og` (cached 1 hour),
+  `sitemap.xml`, `robots.txt`, and JSON-LD `ProfilePage`/`Person` structured
+  data. The dashboard, auth, and API routes are excluded from indexing.
 - **Security headers** — Content-Security-Policy, HSTS, `X-Content-Type-Options`,
   `X-Frame-Options`, `Referrer-Policy`, and a locked-down `Permissions-Policy`.
 - **Accessibility** — semantic landmarks, a skip-to-content link, labelled
-  controls, visible keyboard focus, and a global `prefers-reduced-motion` guard.
+  controls, visible keyboard focus, `aria-label` on charts, and a global
+  `prefers-reduced-motion` guard. Drag-and-drop has full keyboard support.
+- **Password reset** — Supabase recovery email flow with dedicated
+  `/forgot-password` and `/reset-password` pages (both `noindex`).
+- **Account deletion** — `/api/account/delete` is rate-limited (1/30 min) and
+  cleans up storage objects before removing the auth user. Cascades to profile,
+  links, views, and clicks via FK constraints.
+- **Analytics CSV export** — `/api/analytics/export` returns 90 days of daily
+  views plus per-link click totals as a downloadable CSV file, named by username.
+- **Username availability API** — `/api/username-check?username=foo` returns
+  `{ available: boolean, reason? }`. Rate-limited to 30/min per IP to prevent
+  enumeration. Used by the setup form for live feedback without hitting the DB
+  directly from the browser.
+- **Health check** — `GET /api/health` returns `{ status, version, timestamp }`.
+  Set `CHECK_DB=1` to also verify Supabase connectivity (returns 503 on failure).
+- **Link-count cap** — maximum 100 links per profile enforced server-side.
+- **NIST password policy** — minimum 8 characters on signup and password reset.
+- **Data validation** — all text fields sanitized server-side (control-char
+  stripping, length caps) before any DB write. URL fields restricted to
+  http/https schemes only. Unit-tested with Vitest.
 - **Row Level Security** — owners can only touch their own profile/links and
   only read their own analytics.
 
@@ -75,21 +95,33 @@ freetree/
 │   ├── icon.svg
 │   ├── login/page.tsx
 │   ├── signup/page.tsx
+│   ├── forgot-password/page.tsx   # password reset request
+│   ├── reset-password/page.tsx    # new password form (consumes recovery session)
+│   ├── privacy/page.tsx
+│   ├── terms/page.tsx
+│   ├── global-error.tsx             # root error boundary
 │   ├── auth/callback/route.ts       # Supabase PKCE callback
 │   ├── dashboard/
 │   │   ├── layout.tsx               # auth-guarded shell + nav
+│   │   ├── actions.ts               # validated link CRUD server actions
 │   │   ├── page.tsx                 # links tab
 │   │   ├── setup/page.tsx           # username claim
 │   │   ├── setup/actions.ts
+│   │   ├── appearance/actions.ts   # validated theme save
 │   │   ├── appearance/page.tsx
-│   │   ├── analytics/page.tsx
+│   │   ├── analytics/page.tsx       # + CSV export button
 │   │   ├── settings/page.tsx
 │   │   └── settings/actions.ts
 │   ├── [username]/page.tsx          # public profile (Edge, cached 60s)
+│   ├── sitemap.ts                   # auto-generated sitemap
+│   ├── robots.ts                    # crawler rules
 │   └── api/
 │       ├── track/route.ts           # anonymous view/click logging (Edge)
-│       ├── og/route.tsx             # fallback social card
-│       └── account/delete/route.ts  # account deletion (service role)
+│       ├── og/route.tsx             # fallback social card (1h cache)
+│       ├── health/route.ts          # uptime check endpoint
+│       ├── username-check/route.ts  # live availability check
+│       ├── analytics/export/route.ts# CSV analytics export
+│       └── account/delete/route.ts  # account deletion + storage cleanup
 ├── components/
 │   ├── ui/                          # shadcn primitives
 │   ├── PublicProfile.tsx
@@ -188,6 +220,8 @@ Open <http://localhost:3000>, sign up, claim a username, and add links.
 npm run typecheck   # tsc --noEmit
 npm run lint        # next lint
 npm run build       # production build
+npm test            # vitest run (22 unit tests)
+npm run test:watch  # vitest in watch mode
 ```
 
 ---

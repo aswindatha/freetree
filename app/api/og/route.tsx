@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
+export const revalidate = 3600; // Regenerate at most once per hour per unique query string.
 
 /** Social card used when a profile has no avatar yet. */
 export async function GET(request: Request) {
@@ -69,6 +70,11 @@ export async function GET(request: Request) {
     {
       width: 1200,
       height: 630,
+      headers: {
+        // Social platforms cache OG images aggressively; 1 hour balances freshness
+        // with cost. Revalidate in ISR picks this up after profile edits.
+        "Cache-Control": "public, max-age=3600, s-maxage=86400, immutable",
+      },
     },
   );
 }
