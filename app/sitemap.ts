@@ -19,6 +19,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
     },
+    {
+      url: `${base}/privacy`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${base}/terms`,
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
   ];
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

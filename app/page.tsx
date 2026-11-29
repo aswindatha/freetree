@@ -390,6 +390,12 @@ export default function HomePage() {
             <Link href="/signup" className="hover:text-foreground">
               Sign up
             </Link>
+            <Link href="/privacy" className="hover:text-foreground">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-foreground">
+              Terms
+            </Link>
             <Link href="#open-source" className="hover:text-foreground">
               Open source
             </Link>

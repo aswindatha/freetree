@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ImagePlus, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 
+import { saveTheme } from "@/app/dashboard/appearance/actions";
 import { ProfilePreview } from "@/components/ProfilePreview";
 import { Button } from "@/components/ui/button";
 import {
@@ -67,23 +68,10 @@ export function ThemeEditor({ profile, links }: ThemeEditorProps) {
 
     setSaving(true);
     try {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user) {
-        toast.error("Your session expired. Please log in again.");
-        return;
-      }
-
-      const { error } = await supabase
-        .from("profiles")
-        .update({ theme })
-        .eq("user_id", user.id);
-
-      if (error) {
-        toast.error(error.message || "Could not save your theme.");
+      // The server action re-validates the theme and scopes the write via RLS.
+      const result = await saveTheme(theme);
+      if (result.error) {
+        toast.error(result.error);
         return;
       }
 
