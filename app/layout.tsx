@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 
+import { WebVitals } from "@/components/WebVitals";
 import { siteUrl } from "@/lib/utils";
 
 import "./globals.css";
@@ -57,6 +58,7 @@ export default function RootLayout({
       <body className="min-h-screen font-sans">
         {children}
         <Toaster position="top-center" richColors closeButton />
+        <WebVitals />
       </body>
     </html>
   );
