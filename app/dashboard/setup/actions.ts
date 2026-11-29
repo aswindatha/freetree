@@ -20,6 +20,7 @@ type CreateProfileInput = {
 export async function createProfile(
   input: CreateProfileInput,
 ): Promise<ActionResult> {
+  try {
   const usernameResult = validateUsername(input.username);
   if (!usernameResult.value) {
     return { error: usernameResult.error };
@@ -72,4 +73,8 @@ export async function createProfile(
 
   revalidatePath("/dashboard");
   return { success: true };
+  } catch (err) {
+    console.error("[FreeTree action:createProfile]", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }

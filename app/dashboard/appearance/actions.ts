@@ -12,6 +12,7 @@ import { sanitizeTheme } from "@/lib/validation";
  * database (which would otherwise only be caught on read).
  */
 export async function saveTheme(input: unknown): Promise<ActionResult> {
+  try {
   const supabase = createClient();
   const {
     data: { user },
@@ -48,4 +49,8 @@ export async function saveTheme(input: unknown): Promise<ActionResult> {
   revalidatePath(`/${profile.username}`);
   revalidatePath("/dashboard/appearance");
   return { success: true };
+  } catch (err) {
+    console.error("[FreeTree action:saveTheme]", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }

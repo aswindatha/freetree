@@ -15,6 +15,7 @@ type UpdateProfileInput = {
 export async function updateProfileSettings(
   input: UpdateProfileInput,
 ): Promise<ActionResult> {
+  try {
   const usernameResult = validateUsername(input.username);
   if (!usernameResult.value) {
     return { error: usernameResult.error };
@@ -78,4 +79,8 @@ export async function updateProfileSettings(
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/settings");
   return { success: true };
+  } catch (err) {
+    console.error("[FreeTree action:updateProfileSettings]", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }
