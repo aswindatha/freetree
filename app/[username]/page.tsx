@@ -95,6 +95,12 @@ export async function generateMetadata({
   return {
     title: `${name} (@${profile.username})`,
     description,
+    // Profiles with no active links are not worth indexing — they are
+    // placeholders that will be updated. Once the first link goes live the
+    // ISR revalidation (60 s) picks up the change and the page becomes eligible.
+    robots: profile.links.length === 0
+      ? { index: false, follow: false }
+      : undefined,
     alternates: {
       canonical: url,
     },
