@@ -15,6 +15,16 @@ type TrackPayload = {
 const MAX_BODY_BYTES = 1024;
 // Generous enough for real traffic bursts, tight enough to stop flooding.
 const RATE_LIMIT_PER_MINUTE = 120;
+// Crawlers and preview bots would otherwise inflate every creator's numbers.
+const BOT_REGEX =
+  /bot|crawler|spider|curl|wget|python-requests|okhttp|headlesschrome|lighthouse|facebookexternalhit|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkpreview|preview|monitoring|uptime|scanner/i;
+
+function isBot(request: Request): boolean {
+  const ua = request.headers.get("user-agent") ?? "";
+  // Requests with no user agent at all are treated as automated traffic.
+  if (!ua) return true;
+  return BOT_REGEX.test(ua);
+}
 
 function noContent() {
   return new Response(null, {
@@ -54,6 +64,10 @@ function getViewerId(): string | null {
  */
 export async function POST(request: Request) {
   try {
+    // Drop crawler/preview-bot traffic before doing any parsing or DB work so
+    // it never skews a creator's view and click counts.
+    if (isBot(request)) return noContent();
+
     // Throttle per IP before doing any parsing or database work.
     const { ok } = rateLimit(`track:${clientIp(request)}`, RATE_LIMIT_PER_MINUTE, 60_000);
     if (!ok) return noContent();
