@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
 import { TrackView, TrackedLink } from "@/components/TrackedLink";
@@ -40,13 +41,13 @@ export function PublicProfile({ profile, links }: PublicProfileProps) {
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-5 pb-8 pt-14 sm:pt-20">
         <header className="flex flex-col items-center text-center">
           {profile.avatar_url ? (
-            <img
+            <Image
               src={profile.avatar_url}
               alt={`${profile.display_name || profile.username} avatar`}
               width={88}
               height={88}
               className="h-[88px] w-[88px] rounded-full object-cover shadow-lg ring-4 ring-white/20"
-              loading="eager"
+              priority
             />
           ) : (
             <div

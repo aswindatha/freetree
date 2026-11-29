@@ -7,6 +7,11 @@ import { isUuid } from "@/lib/rate-limit";
 import type { LinkMutationResult, Profile, ProfileLink } from "@/lib/types";
 import { validateLinkInput } from "@/lib/validation";
 
+/** Log unexpected server errors with context; expected user-facing errors use return values. */
+function logError(action: string, err: unknown) {
+  console.error(`[FreeTree action:${action}]`, err instanceof Error ? err.message : err, err);
+}
+
 /**
  * Server-side link mutations. The browser previously wrote straight to Supabase
  * (RLS-scoped, but with no content validation). Routing writes through these
@@ -57,6 +62,7 @@ export async function createLink(
   profileId: string,
   input: { title: unknown; url: unknown; subtitle?: unknown; icon?: unknown },
 ): Promise<LinkMutationResult> {
+  try {
   const ctx = await requireProfile();
   if (!ctx.ok) return { error: ctx.error };
   if (!isUuid(profileId) || profileId !== ctx.profile.id) {
@@ -107,12 +113,17 @@ export async function createLink(
 
   revalidateLinks(ctx.profile.username);
   return { success: true, link: data as ProfileLink };
+  } catch (err) {
+    logError("createLink", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }
 
 export async function updateLink(
   linkId: string,
   input: { title: unknown; url: unknown; subtitle?: unknown; icon?: unknown },
 ): Promise<LinkMutationResult> {
+  try {
   const ctx = await requireProfile();
   if (!ctx.ok) return { error: ctx.error };
   if (!isUuid(linkId)) return { error: "Invalid link." };
@@ -140,12 +151,17 @@ export async function updateLink(
 
   revalidateLinks(ctx.profile.username);
   return { success: true, link: data as ProfileLink };
+  } catch (err) {
+    logError("updateLink", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }
 
 export async function setLinkActive(
   linkId: string,
   active: boolean,
 ): Promise<LinkMutationResult> {
+  try {
   const ctx = await requireProfile();
   if (!ctx.ok) return { error: ctx.error };
   if (!isUuid(linkId)) return { error: "Invalid link." };
@@ -163,9 +179,14 @@ export async function setLinkActive(
 
   revalidateLinks(ctx.profile.username);
   return { success: true };
+  } catch (err) {
+    logError("setLinkActive", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }
 
 export async function deleteLink(linkId: string): Promise<LinkMutationResult> {
+  try {
   const ctx = await requireProfile();
   if (!ctx.ok) return { error: ctx.error };
   if (!isUuid(linkId)) return { error: "Invalid link." };
@@ -183,12 +204,17 @@ export async function deleteLink(linkId: string): Promise<LinkMutationResult> {
 
   revalidateLinks(ctx.profile.username);
   return { success: true };
+  } catch (err) {
+    logError("deleteLink", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }
 
 /** Persist a new ordering. Positions are rewritten only for owned links. */
 export async function reorderLinks(
   orderedIds: string[],
 ): Promise<LinkMutationResult> {
+  try {
   const ctx = await requireProfile();
   if (!ctx.ok) return { error: ctx.error };
 
@@ -225,4 +251,8 @@ export async function reorderLinks(
 
   revalidateLinks(ctx.profile.username);
   return { success: true };
+  } catch (err) {
+    logError("reorderLinks", err);
+    return { error: "Something went wrong. Please try again." };
+  }
 }
